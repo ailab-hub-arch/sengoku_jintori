@@ -86,7 +86,8 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:16px;padding:0 m
 #endT .fin{font:800 34px "Shippori Mincho B1",serif!important;color:var(--ink)!important;margin:10px 0!important}
 @keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 #tut{position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:8;width:min(560px,calc(100% - 20px));background:rgba(30,24,19,.95);border:1px solid var(--gold);border-radius:8px;padding:10px 14px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
-#tut.bot{top:auto;bottom:10px}#tut p{margin:2px 0 8px;font-size:15px;line-height:1.6}#tut .tk{color:var(--gold);font-weight:700;font-size:12px;letter-spacing:.1em}
+#tut.bot{top:auto;bottom:10px}
+#tut.min p{display:none}#tut.min{opacity:.92}#tut p{margin:2px 0 8px;font-size:15px;line-height:1.6}#tut .tk{color:var(--gold);font-weight:700;font-size:12px;letter-spacing:.1em}
 #tut .tb{display:flex;gap:8px;justify-content:flex-end}#tut .tb button{min-height:38px;font-size:14px}#tut .tb button[hidden]{display:none}
 body.full #tut p{font-size:13px;margin:0 0 6px}body.full #tut{padding:8px 12px;position:fixed;top:calc(58px + env(safe-area-inset-top))}body.full #tut.bot{top:auto;bottom:calc(64px + env(safe-area-inset-bottom))}
 #title h3{margin:16px 0 6px;font-size:15px;color:var(--gold)}
@@ -173,7 +174,7 @@ body.rulesOpen .rclose{display:block;position:sticky;top:0;margin-left:auto;z-in
 </header>
 <main>
 <div id="board">
-<canvas id="cv" width="1200" height="800" aria-label="合戦の地図"></canvas><div id="tut" hidden><div class="tk" id="tutK"></div><p id="tutT"></p><div class="tb"><button id="tutSkip">練習をやめる</button><button id="tutAuto"></button><button id="tutNext" class="on">つぎへ</button></div></div>
+<canvas id="cv" width="1200" height="800" aria-label="合戦の地図"></canvas><div id="tut" hidden><div class="tk" id="tutK"></div><p id="tutT"></p><div class="tb"><button id="tutSkip">チュートリアルを飛ばす</button><button id="tutAuto"></button><button id="tutNext" class="on">つぎへ</button></div></div>
 <div id="hud"><div class="hl"><b id="hS">春</b><span id="hY">一年目</span></div><div id="hC"></div></div>
 <div id="hbar"><button id="hP">停止</button><button id="hSp">×1</button><button id="hR">遊び方</button><button id="hM">音 入</button><button id="hQ">陣を引く</button></div>
 <div id="hInfo" class="off"></div>
@@ -199,6 +200,7 @@ body.rulesOpen .rclose{display:block;position:sticky;top:0;margin-left:auto;z-in
 <div id="ns" hidden><h3 id="nsH"></h3>
 <div class="row"><span>強さ</span><div class="seg" id="nsD"><button data-v="easy">やさしい</button><button data-v="normal" class="on">ふつう</button><button data-v="hard">むずかしい</button></div></div>
 <div class="row"><span>最初の国</span><select id="nsK" aria-label="最初の国（本拠）"></select></div>
+<div class="row"><span>チュートリアル</span><div class="seg" id="nsT"><button data-v="1" class="on">する（国内統一から）</button><button data-v="0">飛ばす</button></div></div>
 <div class="row"><span>家名</span><input id="nsF" maxlength="6" autocomplete="off" aria-label="家名"><span style="flex:0">家</span></div>
 <p id="nsP" style="font-size:13px;color:var(--mute);margin:4px 0"></p>
 <button class="go" id="nsGo">この設定ではじめる</button><button id="nsBack" style="width:100%;margin-top:8px">もどる</button></div>
@@ -231,7 +233,7 @@ body.rulesOpen .rclose{display:block;position:sticky;top:0;margin-left:auto;z-in
 <h2 id="rT">勝利</h2>
 <p id="rD"></p>
 <button id="dbl" hidden style="width:100%;margin-bottom:8px"></button>
-<button class="go" id="again">次の合戦へ</button>
+<button class="go" id="again">次の合戦へ</button><button id="tSkip" hidden style="width:100%;margin-top:8px">チュートリアルを飛ばして日本地図へ</button>
 </div>
 </div>
 <section class="rules">
@@ -261,7 +263,7 @@ const I_FAM={津軽:'Tsugaru',葛西:'Kasai',稗貫:'Hienuki',大崎:'Osaki',相
 const I_CAS={大坂城:'Osaka',江戸城:'Edo',安土城:'Azuchi',名古屋城:'Nagoya',小田原城:'Odawara',姫路城:'Himeji',熊本城:'Kumamoto',松江城:'Matsue',松本城:'Matsumoto',犬山城:'Inuyama',岡山城:'Okayama',広島城:'Hiroshima',名護屋城:'Nagoya (Hizen)',伏見城:'Fushimi',駿府城:'Sunpu',二条城:'Nijo',清洲城:'Kiyosu',稲葉山城:'Inabayama',春日山城:'Kasugayama',月山富田城:'Gassan-Toda',観音寺城:'Kannonji',小谷城:'Odani',一乗谷城:'Ichijodani',七尾城:'Nanao',吉田郡山城:'Yoshida-Koriyama',高天神城:'Takatenjin',鳥取城:'Tottori',備中松山城:'Bitchu-Matsuyama',竹田城:'Takeda',八王子城:'Hachioji',忍城:'Oshi',河越城:'Kawagoe',山中城:'Yamanaka',韮山城:'Nirayama',岡豊城:'Oko',内城:'Uchi',海津城:'Kaizu',上田城:'Ueda',鉢形城:'Hachigata',岩屋城:'Iwaya',立花山城:'Tachibanayama',府内城:'Funai'};
 const I_GATE={人取橋:'Hitotoribashi',摺上原:'Suriagehara',長谷堂:'Hasedo',門司城:'Moji Castle',耳川:'Mimikawa',沖田畷:'Okitanawate',岩屋城:'Iwaya Castle',姉川:'Anegawa',手取川:'Tedorigawa',川中島:'Kawanakajima',関ヶ原:'Sekigahara',長篠:'Nagashino',小田原:'Odawara',厳島:'Itsukushima',桶狭間:'Okehazama'};
 const I_DO={畿内:'Kinai',東海道:'Tokaido',東山道:'Tosando',北陸道:'Hokurikudo',山陰道:'San\'indo',山陽道:'San\'yodo',南海道:'Nankaido',西海道:'Saikaido'};
-const I_EX={'（テスト版：本番では広告ネットワークの報酬型動画広告を表示）':'(test version: a real rewarded video ad will be shown on release)','ここに動画広告が入る':'A video ad goes here','動画広告枠（長尺）':'Video ad slot (long)','受け取る':'Claim','やめる（受け取らない）':'Quit (no reward)','拡大':'Zoom in','縮小':'Zoom out','全体を表示':'Show all','全体':'All','決戦の地はほかにもある。東北では、磐城から岩代へ入る人取橋（伊達家、逆は佐竹家）。九州では、長門から豊前・筑前へ渡る門司城（大友家、逆は毛利家）と、豊後と日向の境の耳川（日向へは島津家、豊後へは大友家）。ほかに越中と加賀の境の手取川（加賀へは織田家、越中へは上杉家）。決戦の地どうしは隣り合わないように置いている。':'There are more decisive battlefields. In Tohoku: Hitotoribashi from Iwaki into Iwashiro (Date; Satake the other way). In Kyushu: Moji Castle from Nagato into Buzen or Chikuzen (Otomo; Mori the other way), and the Mimikawa between Bungo and Hyuga (Shimazu into Hyuga; Otomo into Bungo). Also the Tedorigawa between Etchu and Kaga (Oda into Kaga; Uesugi into Etchu). Decisive battlefields are placed so that none of them sit next to each other.',
+const I_EX={'説明を開く':'Show tips','隠す':'Hide','敵をすべて倒す':"Defeat every enemy",'謀反人の城を落とす':"Take the rebels' castle",'城を3つ取る':"Take 3 castles",'城を1つ取る':"Take 1 castle",'国内統一':"Unify the province",'謀反':"Rebellion",'兵種と地形':"Units and terrain",'国人衆を従える':"Win over the local lords",'初陣':"First battle",'チュートリアル':'Tutorial','する（国内統一から）':'Play (unify your province)','飛ばす':'Skip','チュートリアルを飛ばす':'Skip tutorial','チュートリアルを飛ばして日本地図へ':'Skip tutorial and go to the map','見本を見る':'Watch demo','次の段へ':'Next stage','もう一度':'Try again','無念':'Defeated','国内はまだ小さな国人たちが割拠している。まずは本城のまわりから従えていこう。金の輪と赤い幟の城があなたの本城。下の数字は城にいる兵の数で、時間とともに増える。':'Your province is still split among small local lords. Start by bringing the area around your main castle under control. The castle with the gold ring and red banner is your main castle. The number below a castle is its troops, which grow over time.','▼の城（灰色は中立）を取る。自分の城から目標の城まで指（マウス）でなぞって離すと、その道を進む。城をタップしてから目標をタップしても、最短の道で進む。':'Take the castle marked ▼ (grey means neutral). Trace a line with your finger (mouse) from your castle to the target and release: your troops follow that route. Tapping your castle and then the target also sends them by the shortest route.','兵は城ごとに増え、城の格によって上限がちがう。出撃するとその城の兵が全員で出ていく。取った城もすぐに兵を増やしはじめる。':'Troops grow in each castle, up to a cap that depends on the castle. When you sortie, the whole garrison marches out. Castles you take start growing troops right away.','まず▼の城を取る。兵が足りないときは、兵が増えるのを待つか、ほかの城の兵を集める。':'First take the castle marked ▼. If you are short of troops, wait for them to grow or gather troops from your other castles.','自分の城どうしでも兵を送れる。いくつかの城から同じ城へ送れば、力を合わせて攻められる。中立や敵の城のすぐそばを通る道は、その城に阻まれて先にそこを攻めることになる。':'You can send troops between your own castles too. Send from several castles to one target to attack together. A route passing right by a neutral or enemy castle is stopped there, and that castle must be taken first.','城ごとに兵種が決まっていて、出撃した部隊はその兵種になる。足軽は数で押し、鉄砲は離れた敵を撃ち、騎馬は速く、水軍は海を渡り、忍びは城の脇をすり抜ける。城をタップ（マウスを重ねる）と兵種と詳しい情報が出る。':'Each castle has its own unit type, and troops that sortie are of that type. Ashigaru push with numbers, gunners shoot from range, cavalry is fast, the navy crosses the sea, and ninja slip past castles. Tap (or hover over) a castle to see its unit type and details.','道の上は速く、森や山は遅い。坂を下る部隊は速く、高い所の部隊は強い。道を選んで描けば、同じ兵でも早く着き、有利に戦える。':'Roads are fast; forests and mountains are slow. Troops going downhill are faster, and troops on high ground are stronger. Choose your route well and the same troops arrive sooner and fight better.','▼の城から攻めて、城を3つ取る。遠回りでも道に沿うほうが早いことが多い。':'Start with the castle marked ▼ and take three castles. Following a road is often faster, even if it is longer.','家臣のひとりが謀反を起こした。幟の色がちがう▼の城が敵の城。敵はしばらくすると自分から攻めてくる。':'One of your retainers has rebelled. The castle marked ▼ with a different banner is the enemy. After a while the enemy will attack on its own.','城にいる兵の数はいつでも見えるが、城の外を進む敵の部隊は、山や尾根にさえぎられると見えない。守りの兵を残しつつ、敵の城を落とす。':'You can always see castle garrisons, but enemy columns outside castles are hidden behind mountains and ridges. Keep some defenders and take the enemy castle.','国内に残る二つの勢力を倒せば、国の統一はなる。敵どうしも争い合う。季節が変わると、兵の補充や進軍の速さも変わる。':'Defeat the two remaining powers to unify the province. The enemies also fight each other. The seasons change troop growth and marching speed.','速さ×2や一時停止も使える。敵の城と部隊をすべて倒せば勝ち、自分の城がすべて落ちれば負け。':'You can use ×2 speed and pause. Destroy all enemy castles and troops to win; lose all your castles and you lose.','自軍の城がすべて落ちた。兵がたまるのを待ち、相手より多い兵で攻めるのがこつ。':'All your castles have fallen. Wait for troops to gather and attack with more than the defender has.','謀反人':'Rebels','国人一揆':'Local uprising','旧守護家':'Old governor house','（テスト版：本番では広告ネットワークの報酬型動画広告を表示）':'(test version: a real rewarded video ad will be shown on release)','ここに動画広告が入る':'A video ad goes here','動画広告枠（長尺）':'Video ad slot (long)','受け取る':'Claim','やめる（受け取らない）':'Quit (no reward)','拡大':'Zoom in','縮小':'Zoom out','全体を表示':'Show all','全体':'All','決戦の地はほかにもある。東北では、磐城から岩代へ入る人取橋（伊達家、逆は佐竹家）。九州では、長門から豊前・筑前へ渡る門司城（大友家、逆は毛利家）と、豊後と日向の境の耳川（日向へは島津家、豊後へは大友家）。ほかに越中と加賀の境の手取川（加賀へは織田家、越中へは上杉家）。決戦の地どうしは隣り合わないように置いている。':'There are more decisive battlefields. In Tohoku: Hitotoribashi from Iwaki into Iwashiro (Date; Satake the other way). In Kyushu: Moji Castle from Nagato into Buzen or Chikuzen (Otomo; Mori the other way), and the Mimikawa between Bungo and Hyuga (Shimazu into Hyuga; Otomo into Bungo). Also the Tedorigawa between Etchu and Kaga (Oda into Kaga; Uesugi into Etchu). Decisive battlefields are placed so that none of them sit next to each other.',
 '戦国陣取り':'Sengoku Jintori','道筋を描いて兵を送り、兵種と地形を読んで天下を獲れ。':'Draw routes to send troops; read unit types and terrain, and take the realm.',
 '練習をやめる':'Quit practice','つぎへ':'Next','隠す':'Hide','自分で動かす':'Play myself','見本に任せる':'Watch demo','練習':'Practice',
 '春':'Spring','夏':'Summer','秋':'Autumn','冬':'Winter','停止':'Pause','遊び方':'Help','音 入':'♪ On','音 切':'♪ Off','陣を引く':'Retreat','季節':'Season','各軍の勢力':'Forces','城の情報':'Castle info',
@@ -356,7 +358,13 @@ const I_RX=[
  [/^(.+) 平定$/,m=>`${D(m[1])} pacified`],
  [/^(.*?)　?本拠 (.+?)　強さ (.+?)　自軍 Lv(\d+)$/,m=>`${T(m[1])}  Home ${T(m[2])}  Difficulty ${T(m[3])}  Lv${m[4]}`],
  [/^合戦 (\d+)（勝ち (\d+)・負け (\d+)(?:・引き分け (\d+))?）　国境の決戦 (\d+)／(\d+)　(\d+)日の戦い$/,m=>`Battles ${m[1]} (W ${m[2]} · L ${m[3]}${m[4]?' · D '+m[4]:''})  Border battles ${m[5]}/${m[6]}  ${m[7]} days of war`],
- [/^経験値 \+(\d+) を受け取った。$/,m=>`Received ${m[1]} experience.`],[/^最後まで見ると受け取れる（あと(\d+)秒）$/,m=>`Watch to the end to claim (${m[1]}s left)`],
+ [/^経験値 \+(\d+) を受け取った。$/,m=>`Received ${m[1]} experience.`],[/^(.+)国統一　第(\d)段／5　(.+)　目標：(.+?)(（\d／\d）)?$/,m=>`Unifying ${P(m[1])} · Stage ${m[2]}/5 · ${T(m[3])} · Goal: ${T(m[4])}${m[5]?' ('+m[5].slice(1,-1).replace('／','/')+')':''}`],
+ [/^第(\d)段　(.+)$/,m=>`Stage ${m[1]}: ${T(m[2])}`],[/^(.+)国統一　目標：(.+)$/,m=>`Unifying ${P(m[1])} · Goal: ${T(m[2])}`],[/^第(\d)段 達成$/,m=>`Stage ${m[1]} complete`],
+ [/^「(.+)」をおさめた。次は「(.+)」。目標：(.+?)。(　経験値 \+(\d+)。)?$/,m=>`"${T(m[1])}" complete. Next: "${T(m[2])}". Goal: ${T(m[3])}.${m[5]?' XP +'+m[5]+'.':''}`],
+ [/^(.+)国をひとつにまとめあげた。いよいよ国の外へ打って出る。日本地図で隣の国を選び、天下を目指そう。(　経験値 \+(\d+)。)?$/,m=>`You have unified ${P(m[1])}. Now march beyond your borders: pick a neighbouring province on the map of Japan and aim for the realm.${m[3]?' XP +'+m[3]+'.':''}`],
+ [/^(.+)国統一$/,m=>`${P(m[1])} unified`],
+ [/^国内統一 第(\d)段から$/,m=>`tutorial from stage ${m[1]}`],
+ [/^最後まで見ると受け取れる（あと(\d+)秒）$/,m=>`Watch to the end to claim (${m[1]}s left)`],
  [/^あと(\d+)秒$/,m=>`${m[1]} s`],
  [/^戦闘力 \+(\d+)%$/,m=>`Combat +${m[1]}%`],[/^初期兵 \+(\d+)・城の上限 \+(\d+)%・補充 \+(\d+)%$/,m=>`Start troops +${m[1]} · cap +${m[2]}% · reinforcement +${m[3]}%`],[/^進軍 \+(\d+)%$/,m=>`March +${m[1]}%`],
  [/^(.+) Lv(\d+)$/,m=>`${T(m[1])} Lv${m[2]}`],[/^上げる（(\d+)）$/,m=>`Raise (${m[1]})`],
@@ -520,8 +528,9 @@ SAVE.slots=SAVE.slots.map(s=>{if(!s||typeof s!=='object')return null;const n=(v,
  const lv=s.lv&&typeof s.lv==='object'?s.lv:{},st=s.st&&typeof s.st==='object'?s.st:{};
  return{...s,conq:Array.isArray(s.conq)?[...new Set(s.conq.map(x=>({mutsu:'iwashiro',dewa:'uzen'})[x]||x).filter(okId))]:[],won:Array.isArray(s.won)?s.won.filter(x=>typeof x==='string'&&!/^(okitanawate|iwayajo|suriagehara|hasedo|anegawa)(@r)?$/.test(x)):[],home:okId(({mutsu:'iwashiro',dewa:'uzen'})[s.home]||s.home)?(({mutsu:'iwashiro',dewa:'uzen'})[s.home]||s.home):null,fam:cleanFam(s.fam)||null,diff:['easy','normal','hard'].includes(s.diff)?s.diff:'normal',
   xp:n(s.xp,0,1e9),lv:{str:n(lv.str,0,10),mob:n(lv.mob,0,10),spd:n(lv.spd,0,10)},st:{b:n(st.b,0,1e9),w:n(st.w,0,1e9),l:n(st.l,0,1e9),d:n(st.d,0,1e9)},t:n(s.t,0,9e15)||Date.now(),t0:n(s.t0,0,9e15)||n(s.t,0,9e15)||Date.now(),sel:okId(s.sel)?s.sel:undefined}});
-function loadSlot(i){SAVE.cur=i;const s=SAVE.slots[i];conq=(s?.conq||[]).filter(okId);kUsed=(s?.won||[]).slice();xp=s?.xp|0;plv=Object.assign({str:0,mob:0,spd:0},s?.lv||{});sDiff=s?.diff||'normal';home=s?.home||null;pfam=s?.fam||null;bst=Object.assign({b:0,w:0,l:0,d:0},s?.st||{});t0=s?.t0||s?.t||Date.now()}
-const saveConq=()=>{SAVE.slots[SAVE.cur]={conq:conq.slice(),won:kUsed.slice(),t:Date.now(),sel:selK,xp,lv:{...plv},diff:sDiff,home,fam:pfam,st:{...bst},t0};try{localStorage.setItem('sengoku-save',JSON.stringify(SAVE))}catch(e){}};
+let tutP=5;
+function loadSlot(i){SAVE.cur=i;const s=SAVE.slots[i];conq=(s?.conq||[]).filter(okId);kUsed=(s?.won||[]).slice();xp=s?.xp|0;plv=Object.assign({str:0,mob:0,spd:0},s?.lv||{});sDiff=s?.diff||'normal';home=s?.home||null;pfam=s?.fam||null;bst=Object.assign({b:0,w:0,l:0,d:0},s?.st||{});t0=s?.t0||s?.t||Date.now();tutP=s&&typeof s.tut==='number'?s.tut:5}
+const saveConq=()=>{SAVE.slots[SAVE.cur]={conq:conq.slice(),won:kUsed.slice(),t:Date.now(),sel:selK,xp,lv:{...plv},diff:sDiff,home,fam:pfam,st:{...bst},t0,tut:tutP};try{localStorage.setItem('sengoku-save',JSON.stringify(SAVE))}catch(e){}};
 loadSlot(SAVE.cur|0);
 function stageDiff(i){const p=i/(KO.length-1),L=(a,b)=>a+(b-a)*p;return{int:L(4,1.5),margin:L(1.6,1.1),frac:L(.55,.78),hunt:L(.5,1.25),grow:L(.85,1.12),calm:Math.round(L(90,25)),me:Math.round(L(45,34))}}
 const stageNE=i=>i<8?1:i<40?2:3;
@@ -835,7 +844,7 @@ function step(dt){
  for(const e of fx)e.t+=dt;fx=fx.filter(e=>e.t<1.2);
  for(const o of active){if(!o)continue;aiT[o]-=dt;if(aiT[o]<=0){aiT[o]=DIFF[diff].int*((STRAT[OWN[o]?.st]||{}).int||1)*(.8+Math.random()*.4);ai(o)}}
  const alive=o=>castles.some(c=>c.o===o)||armies.some(a=>a.o===o);
- if(!alive(0))end(false);else if(active.every(o=>!o||!alive(o)))end(true);else if(game!=='tut'&&time>=TLIM)end('draw');else if(game!=='tut'&&time>=TLIM-60&&!tWarn){tWarn=1;ftext(W*CS/2,H*CS/2,'残り60秒　決着を急げ','#ffd54a')}
+ const TW=game==='tut'?TST[tutS]:null;if(!alive(0))end(false);else if(TW?(TW.n?stats.cap>=TW.n:TW.win?TW.win():active.every(o=>!o||!alive(o))):active.every(o=>!o||!alive(o)))end(true);else if(game!=='tut'&&time>=TLIM)end('draw');else if(game!=='tut'&&time>=TLIM-60&&!tWarn){tWarn=1;ftext(W*CS/2,H*CS/2,'残り60秒　決着を急げ','#ffd54a')}
 }
 
 /* ---------- effects: particles, shake, weather, banners, sound ---------- */
@@ -1067,7 +1076,15 @@ function resize(){if(!cv)return;const full=document.body.classList.toggle('full'
  if(phase==='menu'&&MAP&&(full&&innerHeight>innerWidth*1.05)!==(H>W))setup(newSeed())}
 const ro=new ResizeObserver(()=>resize());ro.observe($('board'));addEventListener('resize',()=>resize());
 function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect?ctx.roundRect(x,y,w,h,r):ctx.rect(x,y,w,h)}
+/* picture marks for the unit types (used in English, where kanji would mean nothing) */
+const UICON={
+ 足:g=>{g.lineCap='round';g.lineWidth=.17;g.beginPath();g.moveTo(-.62,.62);g.lineTo(.38,-.38);g.stroke();g.beginPath();g.moveTo(.68,-.68);g.lineTo(.2,-.5);g.lineTo(.5,-.2);g.closePath();g.fill();g.lineWidth=.12;g.beginPath();g.moveTo(.08,-.36);g.lineTo(.36,-.08);g.stroke()},
+ 鉄:g=>{g.lineCap='round';g.lineWidth=.15;g.beginPath();g.moveTo(-.12,.02);g.lineTo(.78,-.36);g.stroke();g.beginPath();g.moveTo(-.78,.42);g.lineTo(-.08,-.08);g.lineTo(.02,.16);g.lineTo(-.6,.6);g.closePath();g.fill();g.lineWidth=.08;g.beginPath();g.moveTo(-.1,.14);g.quadraticCurveTo(-.05,.34,.12,.3);g.stroke();g.beginPath();g.arc(.62,-.62,.1,0,7);g.arc(.82,-.74,.07,0,7);g.fill()},
+ 騎:g=>{g.beginPath();g.moveTo(-.5,.75);g.lineTo(-.42,.1);g.quadraticCurveTo(-.42,-.42,-.05,-.62);g.lineTo(-.02,-.84);g.lineTo(.14,-.62);g.quadraticCurveTo(.5,-.5,.74,-.08);g.lineTo(.62,.12);g.quadraticCurveTo(.4,.02,.18,-.04);g.quadraticCurveTo(.1,.35,.3,.75);g.closePath();g.fill();g.fillStyle='#f6f1e4';g.beginPath();g.arc(.18,-.36,.07,0,7);g.fill();g.lineWidth=.08;g.strokeStyle='#f6f1e4';g.beginPath();g.moveTo(-.28,-.38);g.quadraticCurveTo(-.32,.05,-.3,.4);g.stroke()},
+ 水:g=>{g.beginPath();g.moveTo(-.82,.22);g.lineTo(.82,.22);g.quadraticCurveTo(.6,.62,0,.62);g.quadraticCurveTo(-.6,.62,-.82,.22);g.fill();g.lineWidth=.09;g.beginPath();g.moveTo(-.02,.22);g.lineTo(-.02,-.78);g.stroke();g.beginPath();g.moveTo(.08,-.72);g.lineTo(.6,.08);g.lineTo(.08,.08);g.closePath();g.fill();g.beginPath();g.moveTo(-.12,-.5);g.lineTo(-.5,.08);g.lineTo(-.12,.08);g.closePath();g.fill()},
+ 忍:g=>{g.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4-Math.PI/2,R=i%2?.22:.82;g.lineTo(Math.cos(a)*R,Math.sin(a)*R)}g.closePath();g.fill();g.fillStyle='#f6f1e4';g.beginPath();g.arc(0,0,.12,0,7);g.fill()}};
 function badge(x,y,r,ch,ring){ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fillStyle='#f6f1e4';ctx.fill();ctx.lineWidth=2;ctx.strokeStyle=ring;ctx.stroke();
+ if(LANG==='en'&&UICON[ch]){ctx.save();ctx.translate(x,y);ctx.scale(r*.78,r*.78);ctx.fillStyle=ctx.strokeStyle='#2b2116';UICON[ch](ctx);ctx.restore();return}
  ctx.fillStyle='#2b2116';ctx.font=`700 ${Math.round(r*1.25)}px "Zen Kaku Gothic New",sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(ch,x,y+.5)}
 function drawMei(st){const n=st.t,W0=st.w,th=st.h/n;
  ctx.fillStyle='#8f887a';ctx.beginPath();if(st.curve){ctx.moveTo(-23,15);ctx.quadraticCurveTo(-15,13,-15,-1);ctx.lineTo(15,-1);ctx.quadraticCurveTo(15,13,23,15)}else{ctx.moveTo(-20,15);ctx.lineTo(20,15);ctx.lineTo(16,1);ctx.lineTo(-16,1)}ctx.closePath();ctx.fill();
@@ -1273,8 +1290,9 @@ let gain=0;
  $('rT').textContent=win?'勝利':draw?'引き分け':'無念の落城';$('again').textContent=KM?(win?'日本地図へ':'もう一度挑む'):'次の合戦へ';
  $('rD').textContent=(KB?(win?`${KB.k}の戦いで${gFam()}家を破り、${gateText(kessen,kRev)}へ攻め込む道が開けた。`:`${KB.k}の戦いで${gFam()}家に敗れた。`):KM?(win?`${KM.k}国を平定し、${famList().map(kn).join('・')}を下した。`+(cleared>=KO.length?'七十三か国すべてを平定した。':`平定 ${cleared}／${KO.length}国。`):`${famList().map(kn).join('・')}に敗れた。`):win?'敵軍をすべて平らげ、天下に号令する。':'本領を失い、自軍は滅んだ。')+` 合戦時間 ${m}分${sec}秒、奪った城 ${stats.cap}、失った城 ${stats.lost}。`+(pendRegion&&win&&!wasGate?`　${pendRegion}の国々をすべて平定した！`:'')+(gain?`　経験値 +${gain}${win?'':'（敗れても少し得られる）'}。`:'');
  if(draw)$('rD').textContent=`${TLIM}秒のうちに決着がつかず、両軍は兵を引いた。（引き分け：国は取れない）　奪った城 ${stats.cap}、失った城 ${stats.lost}。`+(gain?`　経験値 +${gain}`:'');
- lastGain=win&&game==='kuni'?gain:0;{const d=$('dbl');d.hidden=!lastGain;d.disabled=false;d.textContent=`広告を見て経験値を2倍（+${lastGain}）`}
- fw=draw?null:{win,t:0,n:.4};startCine(win?'win':'lose',win?'勝利':draw?'引き分け':'落城',win?'勝鬨をあげよ':draw?'両軍、兵を引く':'本領を失い、自軍は滅んだ');if(game==='tut'){$('tut').hidden=true;tutHL=null;$('rD').textContent=win?'練習はおしまい。敵の本城を落とした。次は記録を選んで、本物の国盗りをはじめよう。':'自軍の城がすべて落ちた。兵がたまるのを待ち、相手より多い兵で攻めるのがこつ。';$('again').textContent=win?'国盗りへ':'もう一度練習する'}
+ lastGain=win&&game==='kuni'?gain:0;$('tSkip').hidden=true;{const d=$('dbl');d.hidden=!lastGain;d.disabled=false;d.textContent=`広告を見て経験値を2倍（+${lastGain}）`}
+ fw=draw?null:{win,t:0,n:.4};startCine(win?'win':'lose',win?'勝利':draw?'引き分け':'落城',win?'勝鬨をあげよ':draw?'両軍、兵を引く':'本領を失い、自軍は滅んだ');if(game==='tut'){$('tut').hidden=true;tutHL=null;const st=TST[tutS],H=tutHome(),last=tutS>=TST.length-1;let g=0;if(win&&SAVE.slots[SAVE.cur]&&tutP<=tutS){g=15*(tutS+1);xp+=g;tutP=tutS+1;saveConq()}
+  $('rT').textContent=win?(last?H.k+'国統一':'第'+(tutS+1)+'段 達成'):'無念';$('rD').textContent=win?(last?`${H.k}国をひとつにまとめあげた。いよいよ国の外へ打って出る。日本地図で隣の国を選び、天下を目指そう。`:`「${st.k}」をおさめた。次は「${TST[tutS+1].k}」。目標：${TST[tutS+1].g}。`)+(g?`　経験値 +${g}。`:''):'自軍の城がすべて落ちた。兵がたまるのを待ち、相手より多い兵で攻めるのがこつ。';$('again').textContent=win?(last?'日本地図へ':'次の段へ'):'もう一度';$('tSkip').hidden=win&&last}
  setTimeout(()=>{if(phase==='over')$('result').hidden=false},3400)}
 function toMenu(seed){if(game==='tut'){finishTut();return}phase='menu';cine=null;fw=null;paused=false;$('pause').textContent='一時停止';$('hP').textContent='停止';$('result').hidden=true;setup(seed);$('menu').hidden=false;side()}
 function togglePause(){if(phase!=='play')return;paused=!paused;$('pause').textContent=paused?'再開':'一時停止';$('hP').textContent=paused?'再開':'停止'}
@@ -1288,7 +1306,7 @@ const mapDesc=()=>{const m=REAL.find(m=>m.id===mapSel);$('mapD').textContent=m?m
 mapDesc();
 $('go').onclick=()=>{applyLv();unlockAudio();phase='play';computeVis();paused=false;hintT=8;$('menu').hidden=true;side();lastSeason=seasonAt(0);{const m=REAL.find(m=>m.id===mapSel),K=game==='kuni'?KUNI.find(k=>k.id===selK):null;startCine('open',kessen?'決戦':'出陣',K?(kessen?m.k+'の戦い　vs '+gFam()+'家':K.k+'国　vs '+famList().map(kn).join('・')):(m?.k||'架空の国')+'　いざ、天下を獲れ')}
  if(isPhone()){try{const r=document.documentElement.requestFullscreen?.();r&&r.catch(()=>{})}catch(e){}}};
-$('again').onclick=()=>{if(game==='tut'){if(lastWin)finishTut();else startTut();return}if(lastLoss&&!noAd){lastLoss=false;AD.show(()=>$('again').click(),5);return}toMenu(newSeed());if(game==='kuni')pickKuni(lastWin&&!wasGate?nextKuni():selK);saveConq();if(pendRegion){const r=pendRegion;pendRegion=null;showPac(r)}else if(pendEnd){pendEnd=false;showEnding()}};
+$('again').onclick=()=>{if(game==='tut'){if(!lastWin)startTut(tutS);else if(tutS<TST.length-1)startTut(tutS+1);else finishTut();return}if(lastLoss&&!noAd){lastLoss=false;AD.show(()=>$('again').click(),5);return}toMenu(newSeed());if(game==='kuni')pickKuni(lastWin&&!wasGate?nextKuni():selK);saveConq();if(pendRegion){const r=pendRegion;pendRegion=null;showPac(r)}else if(pendEnd){pendEnd=false;showEnding()}};
 /* the map of Japan: conquer a province, then its neighbours open up */
 const JG=(()=>{const r=atob(JM.g),a=new Uint8Array(r.length);for(let i=0;i<r.length;i++)a[i]=r.charCodeAt(i);return a})();
 const JN=JM.ids.map(()=>[]);for(const [a,b] of JM.adj){JN[a].push(b);JN[b].push(a)}
@@ -1368,7 +1386,7 @@ $('jp').addEventListener('click',e=>{if(jpMoved){jpMoved=0;return}const cv=$('jp
 const fmtT=t=>{const d=new Date(t);return`${d.getMonth()+1}月${d.getDate()}日 ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`};
 const SN='一二三四五六七八九十'.split('').map(c=>c+'の巻');
 function renderSlots(){$('slots').innerHTML=SAVE.slots.map((s,i)=>{const n=s?(s.conq||[]).length:0,lv=s?1+((s.lv||{}).str|0)+((s.lv||{}).mob|0)+((s.lv||{}).spd|0):1;
- return`<div class="slot${i===SAVE.cur&&s?' cur':''}"><div><b>${SN[i]}</b><small>${s?`${n>=KUNI.length?'<b style="display:inline;color:var(--gold)">全国平定</b>　':''}${s.fam||s.home?kn(s.fam||KUNI.find(k=>k.id===s.home).fam)+'・':''}${DN[s.diff||'normal']}${s.home?'・'+KUNI.find(k=>k.id===s.home).k+'から':''}　Lv${lv}　平定 ${n}／${KUNI.length}国　決戦 ${(s.won||[]).length}／${GN}　${fmtT(s.t)}`:'記録なし'}</small></div><button data-a="go" data-i="${i}" class="${s?'on':''}">${s?'続きから':'はじめる'}</button>${s?`<button data-a="del" data-i="${i}" class="del">消す</button>`:''}</div>`}).join('')}
+ return`<div class="slot${i===SAVE.cur&&s?' cur':''}"><div><b>${SN[i]}</b><small>${s?`${n>=KUNI.length?'<b style="display:inline;color:var(--gold)">全国平定</b>　':''}${s.fam||s.home?kn(s.fam||KUNI.find(k=>k.id===s.home).fam)+'・':''}${DN[s.diff||'normal']}${s.home?'・'+KUNI.find(k=>k.id===s.home).k+'から':''}　Lv${lv}　平定 ${n}／${KUNI.length}国　決戦 ${(s.won||[]).length}／${GN}${typeof s.tut==='number'&&s.tut<5?`　国内統一 第${s.tut+1}段から`:''}　${fmtT(s.t)}`:'記録なし'}</small></div><button data-a="go" data-i="${i}" class="${s?'on':''}">${s?'続きから':'はじめる'}</button>${s?`<button data-a="del" data-i="${i}" class="del">消す</button>`:''}</div>`}).join('')}
 let nsI=0;
 const DOS=['畿内','東海道','東山道','北陸道','山陰道','山陽道','南海道','西海道'];
 $('nsK').innerHTML=DOS.map(d=>`<optgroup label="${d}">${KUNI.filter(k=>k.do===d).map(k=>`<option value="${k.id}"${k.id==='owari'?' selected':''}>${k.k}国（${k.fam}家）</option>`).join('')}</optgroup>`).join('');
@@ -1378,7 +1396,8 @@ let nsFd=false;segs('nsD',nsDesc);$('nsK').onchange=()=>{if(!nsFd)$('nsF').value
 function showNS(i){nsI=i;nsFd=false;$('nsF').value=KUNI.find(m=>m.id===$('nsK').value).fam;$('nsH').textContent=SN[i]+'をはじめる';$('slots').hidden=true;$('ns').hidden=false;nsDesc()}
 $('nsBack').onclick=()=>{$('ns').hidden=true;$('slots').hidden=false};
 $('nsGo').onclick=()=>{const h=$('nsK').value,d=$('nsD').querySelector('.on').dataset.v,now=Date.now();
- SAVE.slots[nsI]={conq:[h],won:[],t:now,t0:now,xp:0,lv:{},diff:d,home:h,fam:cleanFam($('nsF').value)||KUNI.find(m=>m.id===h).fam,st:{b:0,w:0,l:0,d:0}};loadSlot(nsI);saveConq();$('ns').hidden=true;$('slots').hidden=false;renderSlots();unlockAudio();seq('open');showMap()};
+ SAVE.slots[nsI]={conq:[h],won:[],t:now,t0:now,xp:0,lv:{},diff:d,home:h,fam:cleanFam($('nsF').value)||KUNI.find(m=>m.id===h).fam,st:{b:0,w:0,l:0,d:0},tut:$('nsT').querySelector('.on').dataset.v==='1'?0:5};loadSlot(nsI);saveConq();$('ns').hidden=true;$('slots').hidden=false;renderSlots();unlockAudio();seq('open');if(tutP<TST.length)startTut(0);else showMap()};
+segs('nsT',()=>{});
 function drawMini(cv,pick){const w=cv.clientWidth||300,cw=JB.x1-JB.x0+1,ch=JB.y1-JB.y0+1,h=Math.round(w*ch/(cw*JM.kx)),d=Math.min(2,window.devicePixelRatio||1);
  cv.width=Math.round(w*d);cv.height=Math.round(h*d);cv.style.height=h+'px';const g=cv.getContext('2d'),sx=w/cw,sy=h/ch;g.setTransform(d,0,0,d,0,0);g.fillStyle='#22323f';g.fillRect(0,0,w,h);
  const col=JM.ids.map(id=>pick(id));for(let y=JB.y0;y<=JB.y1;y++)for(let x=JB.x0;x<=JB.x1;x++){const v=JG[y*JM.w+x];if(v===255||v===undefined)continue;g.fillStyle=col[v];g.fillRect((x-JB.x0)*sx,(y-JB.y0)*sy,sx+.6,sy+.6)}}
@@ -1396,7 +1415,7 @@ function showEnding(){const days=Math.max(1,Math.round((Date.now()-t0)/864e5)),L
 $('endGo').onclick=()=>{$('ending').hidden=true;showTitle()};
 $('slots').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;unlockAudio();
  if(b.dataset.a==='del'){if(b.dataset.ok){SAVE.slots[i]=null;try{localStorage.setItem('sengoku-save',JSON.stringify(SAVE))}catch(e){}renderSlots()}else{b.dataset.ok=1;b.textContent='本当に消す';b.classList.add('warn');setTimeout(()=>{if(b.isConnected&&b.dataset.ok){delete b.dataset.ok;b.textContent='消す';b.classList.remove('warn')}},4000)}return}
- if(!SAVE.slots[i]){showNS(i);return}loadSlot(i);renderSlots();showMap()});
+ if(!SAVE.slots[i]){showNS(i);return}loadSlot(i);renderSlots();if(tutP<TST.length)startTut(tutP);else showMap()});
 function showTitle(){phase='menu';$('ns').hidden=true;$('slots').hidden=false;$('menu').hidden=true;$('result').hidden=true;renderSlots();$('title').hidden=false}
 function showMap(){$('title').hidden=true;$('menu').hidden=false;const s=SAVE.slots[SAVE.cur];pickKuni(conq.length?(s?.sel&&canAttack(s.sel)&&!conq.includes(s.sel)?s.sel:nextKuni()):selK)}
 $('toTitle').onclick=showTitle;
@@ -1425,7 +1444,7 @@ $('lvRows').addEventListener('click',e=>{const b=e.target.closest('button');if(!
 (function(){const L=document.getElementById('logoSp');if(!L)return;let d=false;const go=()=>{if(d)return;d=true;L.classList.add('out');setTimeout(()=>L.remove(),800)};L.addEventListener('pointerdown',go);setTimeout(go,2600)})();
 function showOpening(){phase='menu';$('menu').hidden=true;$('title').hidden=true;$('opening').hidden=false}
 let tutDone=false;try{tutDone=localStorage.getItem('sengoku-tut')==='1'}catch(e){}
-$('opGo').onclick=()=>{unlockAudio();seq('open');$('opening').hidden=true;if(tutDone)showTitle();else startTut()};
+$('opGo').onclick=()=>{unlockAudio();seq('open');$('opening').hidden=true;showTitle()};
 /* tutorial: a small made-up land with five castles, explained step by step */
 const TUT_SEED=21;let tutI=0,tutHL=null,tutAuto=true,tutAt=0,tdemo=null;
 /* demo play: the game sends troops itself, with a finger tracing the route */
@@ -1449,25 +1468,44 @@ function tutDemoDraw(){if(!tdemo)return;const P=tdemo.P,d=P.L*Math.min(1,tdemo.k
  ctx.fillStyle='#2b2116';ctx.font='700 13px "Zen Kaku Gothic New",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('指',0,1);ctx.restore()}
 const myC=()=>castles.find(c=>c.o===0),enC=()=>castles.find(c=>c.o===1),
  nearN=()=>{const m=myC()||castles[0];let b=null,bd=1e9;for(const c of castles)if(c.o<0){const d=Math.hypot(c.px-m.px,c.py-m.py);if(d<bd){bd=d;b=c}}return b};
-const TUTS=[
- {k:'1／5　本城',t:'ようこそ、練習用の小さな国へ。金の輪と赤い幟の城があなたの本城。下の数字は城にいる兵の数で、時間とともに増えていく。',hl:myC,hold:1},
- {k:'2／5　城を取る',t:'まずは▼の中立の城（灰色）を取る。自分の城から目標の城まで指（マウス）でなぞって離すと、その道を進む。城をタップしてから目標をタップしても、最短の道で進む。見本では、指の印が代わりに兵を送ってみせる。',auto:'near',hl:nearN,wait:()=>stats.cap>=1},
- {k:'3／5　兵種',t:'城を取った！ 城ごとに兵種（足軽・鉄砲・騎馬・水軍・忍び）が決まっていて、出撃した部隊はその兵種になる。城をタップ（マウスを重ねる）と詳しい情報が出る。',hold:1},
- {k:'4／5　道と城',t:'道の上は速く、森や山は遅い。敵や中立の城のすぐ上を通る道は、その城に阻まれて先にそこを攻めることになる。城を避けて描けば、奥の城へ奇襲できる。',hold:1},
- {k:'5／5　敵の本城',t:'▼の城が敵の本城（幟の色がちがう）。兵をためてから攻め込む。敵の城と部隊をすべて倒せば勝ち、自分の城がすべて落ちれば負け。見本では最後まで戦ってみせる。自分で戦いたいときは「自分で動かす」を押す。',hl:enC,end:1,auto:'all'}];
+let TUTS=[],tutS=0;
+const tutTg=n=>{const m=myC()||castles[0];return castles.filter(c=>c.o<0).sort((a,b)=>Math.hypot(a.px-m.px,a.py-m.py)-Math.hypot(b.px-m.px,b.py-m.py)).slice(0,n)};
+const tutHome=()=>KUNI.find(k=>k.id===(home||'owari'))||KUNI.find(k=>k.id==='owari');
+/* the opening campaign: five small battles to bring your own province under control, each adding a little more */
+const TST=[
+ {k:'初陣',g:'城を1つ取る',n:1,nE:0,D:{int:9,margin:2,frac:.4,hunt:0,grow:.7,calm:999,me:40},prep(){const t=tutTg(1);if(t[0])t[0].n=8},
+  steps:[{t:'国内はまだ小さな国人たちが割拠している。まずは本城のまわりから従えていこう。金の輪と赤い幟の城があなたの本城。下の数字は城にいる兵の数で、時間とともに増える。',hl:myC,hold:1},
+   {t:'▼の城（灰色は中立）を取る。自分の城から目標の城まで指（マウス）でなぞって離すと、その道を進む。城をタップしてから目標をタップしても、最短の道で進む。',hl:nearN,auto:'near',wait:()=>stats.cap>=1}]},
+ {k:'国人衆を従える',g:'城を3つ取る',n:3,nE:0,D:{int:9,margin:2,frac:.4,hunt:0,grow:.75,calm:999,me:40},prep(){tutTg(3).forEach((c,i)=>c.n=[10,16,24][i])},
+  steps:[{t:'兵は城ごとに増え、城の格によって上限がちがう。出撃するとその城の兵が全員で出ていく。取った城もすぐに兵を増やしはじめる。',hl:myC,hold:1},
+   {t:'まず▼の城を取る。兵が足りないときは、兵が増えるのを待つか、ほかの城の兵を集める。',hl:nearN,auto:'near',wait:()=>stats.cap>=1},
+   {t:'自分の城どうしでも兵を送れる。いくつかの城から同じ城へ送れば、力を合わせて攻められる。中立や敵の城のすぐそばを通る道は、その城に阻まれて先にそこを攻めることになる。',hl:nearN,auto:'all',wait:()=>stats.cap>=3}]},
+ {k:'兵種と地形',g:'城を3つ取る',n:3,nE:0,D:{int:9,margin:2,frac:.4,hunt:0,grow:.8,calm:999,me:40},prep(){tutTg(3).forEach((c,i)=>c.n=[14,20,26][i])},
+  steps:[{t:'城ごとに兵種が決まっていて、出撃した部隊はその兵種になる。足軽は数で押し、鉄砲は離れた敵を撃ち、騎馬は速く、水軍は海を渡り、忍びは城の脇をすり抜ける。城をタップ（マウスを重ねる）と兵種と詳しい情報が出る。',hl:myC,hold:1},
+   {t:'道の上は速く、森や山は遅い。坂を下る部隊は速く、高い所の部隊は強い。道を選んで描けば、同じ兵でも早く着き、有利に戦える。',hl:nearN,hold:1},
+   {t:'▼の城から攻めて、城を3つ取る。遠回りでも道に沿うほうが早いことが多い。',hl:nearN,auto:'all',wait:()=>stats.cap>=3}]},
+ {k:'謀反',g:'謀反人の城を落とす',nE:1,names:['謀反人'],D:{int:6,margin:1.6,frac:.5,hunt:.3,grow:.75,calm:40,me:40},prep(){for(const c of castles)if(c.o===1)c.n=22},win:()=>!castles.some(c=>c.o===1),
+  steps:[{t:'家臣のひとりが謀反を起こした。幟の色がちがう▼の城が敵の城。敵はしばらくすると自分から攻めてくる。',hl:enC,hold:1},
+   {t:'城にいる兵の数はいつでも見えるが、城の外を進む敵の部隊は、山や尾根にさえぎられると見えない。守りの兵を残しつつ、敵の城を落とす。',hl:enC,auto:'all'}]},
+ {k:'国内統一',g:'敵をすべて倒す',nE:2,names:['国人一揆','旧守護家'],D:{int:4.5,margin:1.45,frac:.55,hunt:.45,grow:.8,calm:55,me:40},prep(){},
+  steps:[{t:'国内に残る二つの勢力を倒せば、国の統一はなる。敵どうしも争い合う。季節が変わると、兵の補充や進軍の速さも変わる。',hl:enC,hold:1},
+   {t:'速さ×2や一時停止も使える。敵の城と部隊をすべて倒せば勝ち、自分の城がすべて落ちれば負け。',auto:'all'}]}];
 const tutHold=()=>game==='tut'&&!!TUTS[tutI]?.hold;
-function tutShow(){const S=TUTS[tutI];$('tutAuto').textContent=tutAuto?'自分で動かす':'見本に任せる';$('tutAuto').classList.toggle('on',!tutAuto);$('tutK').textContent='練習　'+S.k;$('tutT').textContent=S.t;$('tutNext').textContent=S.hold?'つぎへ':'隠す';tutHL=S.hl||null;
+function tutShow(){const S=TUTS[tutI];$('tutAuto').textContent=tutAuto?'自分で動かす':'見本を見る';$('tutAuto').classList.toggle('on',!tutAuto);tutHead();$('tutT').textContent=S.t;$('tut').classList.remove('min');$('tutNext').textContent=S.hold?'つぎへ':'隠す';tutHL=S.hl||null;
  const c=S.hl&&S.hl();$('tut').classList.toggle('bot',!!c&&c.py<MH*.45);$('tut').hidden=false}
-function tutCheck(){if(game!=='tut'||phase!=='play')return;const S=TUTS[tutI];if(S&&S.wait&&S.wait()){tutI++;tutShow();snd('gong')}
+function tutHead(){const st=TST[tutS];if(!st)return;$('tutK').textContent=`${tutHome().k}国統一　第${tutS+1}段／5　${st.k}　目標：${st.g}`+(st.n?`（${Math.min(st.n,stats.cap)}／${st.n}）`:'')}
+function tutCheck(){if(game!=='tut'||phase!=='play')return;tutHead();const S=TUTS[tutI];if(S&&S.wait&&S.wait()){tutI++;tutShow();snd('gong')}
  else if(S&&S.hl){const c=S.hl();$('tut').classList.toggle('bot',!!c&&c.py<MH*.45)}}
-$('tutNext').onclick=()=>{if(!TUTS[tutI].hold){$('tut').hidden=true;return}if(tutI<TUTS.length-1){tutI++;tutShow()}};
-$('tutSkip').onclick=()=>finishTut();$('tutAuto').onclick=()=>{tutAuto=!tutAuto;tdemo=null;tutShow()};
-function startTut(){game='tut';kessen=null;plv={str:0,mob:0,spd:0};OWN=[];DIFF.tut={int:5,margin:1.7,frac:.5,hunt:.35,grow:.8,calm:150,me:40};diff='tut';nE=1;mapSel='tut';
+$('tutNext').onclick=()=>{if(!TUTS[tutI].hold){const m=$('tut').classList.toggle('min');$('tutNext').textContent=m?'説明を開く':'隠す';return}if(tutI<TUTS.length-1){tutI++;tutShow()}};
+$('tutSkip').onclick=()=>finishTut(true);$('tSkip').onclick=()=>finishTut(true);$('tutAuto').onclick=()=>{tutAuto=!tutAuto;tdemo=null;tutShow()};
+function startTut(n){n=n|0;tutS=n;const st=TST[n],H=tutHome();game='tut';kessen=null;OWN=[];DIFF.tut={...st.D};diff='tut';nE=st.nE;mapSel=H.id;
  $('opening').hidden=true;$('title').hidden=true;$('menu').hidden=true;$('result').hidden=true;cine=null;fw=null;paused=false;
- setup(TUT_SEED);for(const c of castles)if(c.o===1){c.cap0=40}applyLv();tutI=0;tutAuto=true;tutAt=0;tdemo=null;phase='play';computeVis();hintT=0;side();unlockAudio();startCine('open','練習','小さな国で戦の基本を学ぶ');tutShow();
+ setup(newSeed());if(myFam())CLANS[0].k=myFam()+'家';(st.names||[]).forEach((k,i)=>{if(CLANS[i+1])CLANS[i+1].k=k});st.prep();applyLv();
+ TUTS=st.steps;tutI=0;tutAuto=false;tutAt=0;tdemo=null;phase='play';computeVis();hintT=0;side();unlockAudio();startCine('open',`第${n+1}段　${st.k}`,`${H.k}国統一　目標：${st.g}`);tutShow();
  if(isPhone()){try{const r=document.documentElement.requestFullscreen?.();r&&r.catch(()=>{})}catch(e){}}}
-function finishTut(){tutDone=true;try{localStorage.setItem('sengoku-tut','1')}catch(e){}$('tut').hidden=true;tutHL=null;cine=null;fw=null;paused=false;$('result').hidden=true;game='kuni';phase='menu';setGame('kuni');showTitle()}
-$('tutB').onclick=()=>startTut();
+function finishTut(skip){tutDone=true;try{localStorage.setItem('sengoku-tut','1')}catch(e){}$('tut').hidden=true;tutHL=null;cine=null;fw=null;paused=false;$('result').hidden=true;game='kuni';phase='menu';
+ if(SAVE.slots[SAVE.cur]){if(skip||tutS>=TST.length-1){tutP=TST.length;saveConq()}setGame('kuni');renderSlots();if(tutP>=TST.length)showMap();else showTitle()}else{setGame('kuni');showTitle()}}
+$('tutB').onclick=()=>startTut(0);
 window.addEventListener('resize',()=>{if(game==='kuni'&&!$('menu').hidden)drawJP()});
 function setGame(v){game=v;for(const r of document.querySelectorAll('#menu .free'))r.hidden=v==='kuni';$('kuniBox').hidden=v!=='kuni';$('menu').querySelector('.card').classList.toggle('wide',v==='kuni');for(const x of $('optG').children)x.classList.toggle('on',x.dataset.v===v);
  if(v==='kuni')pickKuni(conq.length?nextKuni():selK);else{diff=freeDiff;nE=freeNE;mapSel=freeMap;setup(newSeed());mapDesc();side()}}
